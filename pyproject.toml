@@ -39,3 +39,4 @@ packages = ["src/resolve_cli"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
