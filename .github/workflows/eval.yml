@@ -1,0 +1,66 @@
+name: Eval
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  test:
+    name: Unit + integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ripgrep
+        run: sudo apt-get update && sudo apt-get install -y ripgrep
+
+      - name: Install resolve-cli
+        run: pip install -e ".[all]"
+
+      - name: Run tests
+        run: pytest tests/ -v
+
+  eval:
+    name: Evaluation harness
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ripgrep
+        run: sudo apt-get update && sudo apt-get install -y ripgrep
+
+      - name: Install resolve-cli
+        run: pip install -e ".[all]"
+
+      # SPEC.md §11: runs the agent against every fixture in
+      # src/resolve_cli/eval/fixtures/ and produces a Markdown report
+      # (resolution rate, partial rate, handoff rate, false-fix rate,
+      # avg time-to-PR). eval/harness.py is not implemented yet -- this
+      # step is a placeholder wired to the CLI's `resolve eval` command
+      # (see cli.py) and will start producing real results once it lands.
+      - name: Run evaluation harness
+        id: harness
+        continue-on-error: true
+        run: resolve eval --json --output eval-report.json
+
+      - name: Upload eval report
+        if: steps.harness.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: eval-report.json
+
+      - name: Harness not yet implemented
+        if: steps.harness.outcome == 'failure'
+        run: |
+          echo "::warning::eval/harness.py is not implemented yet; skipping report generation."
