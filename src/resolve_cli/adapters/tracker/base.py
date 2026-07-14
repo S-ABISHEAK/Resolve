@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from resolve.types import TicketMeta
+from resolve_cli.types import TicketMeta
 
 
 class TrackerAdapter(ABC):

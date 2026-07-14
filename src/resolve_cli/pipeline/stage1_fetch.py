@@ -5,9 +5,9 @@ Goal: pull all relevant ticket data via the ticket tracker MCP adapter.
 
 from __future__ import annotations
 
-from resolve.adapters.tracker.base import TrackerAdapter
-from resolve.config import ResolveConfig
-from resolve.types import RepoResolution, TicketData
+from resolve_cli.adapters.tracker.base import TrackerAdapter
+from resolve_cli.config import ResolveConfig
+from resolve_cli.types import RepoResolution, TicketData
 
 
 def fetch_ticket(

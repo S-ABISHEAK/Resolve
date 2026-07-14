@@ -32,10 +32,10 @@ all = [
 ]
 
 [project.scripts]
-resolve = "resolve.cli:app"
+resolve = "resolve_cli.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/resolve"]
+packages = ["src/resolve_cli"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

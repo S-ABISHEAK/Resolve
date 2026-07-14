@@ -5,9 +5,9 @@ Goal: isolate the exact code location(s) implicated by the ticket.
 
 from __future__ import annotations
 
-from resolve.adapters.code.base import CodeHostAdapter
-from resolve.config import ResolveConfig
-from resolve.types import Classification, LocatedCode, RepoResolution, TicketData
+from resolve_cli.adapters.code.base import CodeHostAdapter
+from resolve_cli.config import ResolveConfig
+from resolve_cli.types import Classification, LocatedCode, RepoResolution, TicketData
 
 
 def locate_code(

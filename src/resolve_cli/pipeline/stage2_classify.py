@@ -6,8 +6,8 @@ categories, and with what confidence.
 
 from __future__ import annotations
 
-from resolve.config import ResolveConfig
-from resolve.types import Classification, TicketData
+from resolve_cli.config import ResolveConfig
+from resolve_cli.types import Classification, TicketData
 
 
 def classify_ticket(

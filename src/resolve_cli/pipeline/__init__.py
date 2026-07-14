@@ -2,7 +2,7 @@
 
 This module is the frozen contract for how stage outputs thread into
 one another and how the tri-state outcome (SPEC.md §3) is derived. The
-stage bodies themselves (``resolve.pipeline.stageN_*``) are stubs; this
+stage bodies themselves (``resolve_cli.pipeline.stageN_*``) are stubs; this
 orchestrator wiring is what both halves of the project build against.
 """
 
@@ -11,17 +11,17 @@ from __future__ import annotations
 import time
 from typing import Optional
 
-from resolve.adapters.code.base import CodeHostAdapter
-from resolve.adapters.tracker.base import TrackerAdapter
-from resolve.config import ResolveConfig
-from resolve.pipeline.stage0_repo import resolve_repo
-from resolve.pipeline.stage1_fetch import fetch_ticket
-from resolve.pipeline.stage2_classify import classify_ticket
-from resolve.pipeline.stage3_locate import locate_code
-from resolve.pipeline.stage4_generate import generate_patch
-from resolve.pipeline.stage5_verify import verify_patch
-from resolve.pipeline.stage6_finalize import finalize
-from resolve.types import Outcome, RunRecord, VerificationStatus
+from resolve_cli.adapters.code.base import CodeHostAdapter
+from resolve_cli.adapters.tracker.base import TrackerAdapter
+from resolve_cli.config import ResolveConfig
+from resolve_cli.pipeline.stage0_repo import resolve_repo
+from resolve_cli.pipeline.stage1_fetch import fetch_ticket
+from resolve_cli.pipeline.stage2_classify import classify_ticket
+from resolve_cli.pipeline.stage3_locate import locate_code
+from resolve_cli.pipeline.stage4_generate import generate_patch
+from resolve_cli.pipeline.stage5_verify import verify_patch
+from resolve_cli.pipeline.stage6_finalize import finalize
+from resolve_cli.types import Outcome, RunRecord, VerificationStatus
 
 
 def run_pipeline(
