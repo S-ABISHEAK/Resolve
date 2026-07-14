@@ -1,0 +1,27 @@
+{
+  "PROJ-101": {
+    "category": "log-linked-null-reference",
+    "outcome": "AUTONOMOUS_FIX",
+    "notes": "Stack trace with file/line, existing test coverage in CartValidatorTest.java. Clean autonomous-fix candidate once Stage 3-6 land."
+  },
+  "PROJ-102": {
+    "category": "dependency-bump",
+    "outcome": "AUTONOMOUS_FIX",
+    "notes": "Manifest version bump verified by existing discountEngine.test.js suite."
+  },
+  "PROJ-103": {
+    "category": "config-drift",
+    "outcome": "AUTONOMOUS_FIX",
+    "notes": "Single misconfigured key with a clear correct value (production's config) to compare against."
+  },
+  "PROJ-104": {
+    "category": "flaky-test",
+    "outcome": "AUTONOMOUS_FIX",
+    "notes": "CI history shows a timing-only assertion; quarantine/widen-timeout is a straightforward fix."
+  },
+  "PROJ-105": {
+    "category": null,
+    "outcome": "HUMAN_HANDOFF",
+    "notes": "Cross-repository, multi-sprint redesign - explicitly out of scope per SPEC.md §13 (non-goals)."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "ticket_id": "PROJ-101",
+  "tracker": "local",
+  "project": "CHECKOUT",
+  "component": "checkout",
+  "title": "Null pointer on checkout when cart is empty",
+  "status": "To Do",
+  "description": "Customers report a crash when they reach checkout with an empty cart (e.g. after removing the last item from another tab). Support has seen this three times this week. Stack trace from the error-tracking dashboard is below.\n\nTraceback (most recent call last):\n  File \"checkout.py\", line 142, in validate_cart\n    total = cart.items[0].price\nNullPointerException: cart is null\n\nThis looks like CartValidator assumes cart.items is never empty.",
+  "comments": [
+    "Triage: reproduced locally by clearing the cart via another tab then hitting /checkout. Affects the Java checkout-service, not the web frontend.",
+    "Support ticket volume: 3 reports this week, all same stack trace. Marking as high priority.",
+    "CartValidator.java has existing unit tests (CartValidatorTest.java) covering the happy path, so a regression test should be straightforward to add here."
+  ],
+  "custom_fields": {"affected_service": "checkout-service", "priority": "High"},
+  "attachments": [
+    {"filename": "error-tracking-trace.log", "content_type": "text/plain"},
+    {"filename": "checkout-repro-steps.md", "content_type": "text/markdown"}
+  ]
+}

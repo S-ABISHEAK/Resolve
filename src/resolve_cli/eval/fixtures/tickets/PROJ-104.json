@@ -1,0 +1,18 @@
+{
+  "ticket_id": "PROJ-104",
+  "tracker": "local",
+  "project": "PLATFORM",
+  "component": "ci",
+  "title": "test_checkout_flow is flaky in CI",
+  "status": "To Do",
+  "description": "test_checkout_flow in tests/integration/test_checkout_flow.py has been failing intermittently in CI for the past two weeks - roughly 1 in 20 runs, always on main, with no relevant code changes in that window. Looking at the CI history, every failure is the same assertion: it checks that an async webhook callback fired within 50ms of the checkout request completing, and occasionally CI runners are just slower than that.",
+  "comments": [
+    "Pulled the last 40 CI runs for this test via the CI history API: 3 failures, all on the same `assert callback_received_within(50)` line, none correlated with any specific commit.",
+    "This is a timing assumption bug, not a real product bug - the webhook contract doesn't actually guarantee sub-50ms delivery, our test just assumed it based on typical local timing.",
+    "Given this is a timing-only assertion with no product impact, quarantining with a widened timeout (or removing the hard deadline assertion) seems safer than deleting the test outright, since it does exercise real webhook-delivery logic otherwise."
+  ],
+  "custom_fields": {"affected_service": null, "priority": "Low"},
+  "attachments": [
+    {"filename": "ci-history-last-40-runs.json", "content_type": "application/json"}
+  ]
+}

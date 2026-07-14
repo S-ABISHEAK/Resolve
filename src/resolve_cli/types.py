@@ -84,6 +84,8 @@ class TicketMeta:
     title: str
     status: str
     custom_fields: dict[str, Any] = field(default_factory=dict)
+    description: str = ""
+    comments: list[str] = field(default_factory=list)
 
 
 @dataclass

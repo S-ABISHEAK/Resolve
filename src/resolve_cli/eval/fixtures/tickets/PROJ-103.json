@@ -1,0 +1,18 @@
+{
+  "ticket_id": "PROJ-103",
+  "tracker": "local",
+  "project": "CHECKOUT",
+  "component": "checkout",
+  "title": "Wrong timeout value in staging config causes every request to fail",
+  "status": "To Do",
+  "description": "All requests to checkout-service in staging have been timing out since this morning's deploy. Comparing config/staging/checkout.yaml against config/production/checkout.yaml, staging has request_timeout_ms: 100 while production has request_timeout_ms: 10000. This looks like a copy-paste typo introduced in the config change that shipped this morning (see linked commit in comments).",
+  "comments": [
+    "Confirmed: config/staging/checkout.yaml:18 has request_timeout_ms: 100. Production's equivalent key is 10000. Diffing against the commit that touched this file this morning shows the value was accidentally changed along with an unrelated key rename.",
+    "This is blocking the whole staging environment for QA - marking urgent.",
+    "No code change needed, just the config value - but let's add a test that asserts staging and production configs have request_timeout_ms within the same order of magnitude, so this can't silently regress again."
+  ],
+  "custom_fields": {"affected_service": "checkout-service", "priority": "Urgent"},
+  "attachments": [
+    {"filename": "staging-checkout-config-diff.patch", "content_type": "text/x-diff"}
+  ]
+}

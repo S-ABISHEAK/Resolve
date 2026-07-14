@@ -1,0 +1,16 @@
+{
+  "ticket_id": "PROJ-105",
+  "tracker": "local",
+  "project": "CHECKOUT",
+  "component": "checkout",
+  "title": "Redesign the entire checkout flow for international currencies",
+  "status": "To Do",
+  "description": "Product wants full multi-currency support across five new markets: new tax rules per region, new payment provider integrations (Adyen and Klarna in addition to Stripe), currency conversion at the pricing layer, and a redesigned checkout UI to surface local payment methods. This spans checkout-service, pricing-service, and the web frontend, and is expected to take several sprints. Filing this ticket as the umbrella tracker; we'll break it into sub-tasks once the design doc is approved.",
+  "comments": [
+    "This is intentionally broad right now - design doc is still being reviewed by the payments and platform teams. Don't expect a single PR out of this ticket.",
+    "Linking the draft RFC for currency conversion rounding rules once it's ready for review.",
+    "Flagging that this touches three separate repos (checkout-service, pricing-service, web-frontend), so any automated tooling should probably skip this one and wait for the sub-tasks."
+  ],
+  "custom_fields": {"affected_service": null, "priority": "Medium"},
+  "attachments": []
+}

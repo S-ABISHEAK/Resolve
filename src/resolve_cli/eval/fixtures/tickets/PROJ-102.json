@@ -1,0 +1,18 @@
+{
+  "ticket_id": "PROJ-102",
+  "tracker": "local",
+  "project": "PAYMENTS",
+  "component": "payments",
+  "title": "Bump lodash to patch a known vulnerability",
+  "status": "To Do",
+  "description": "Dependabot flagged lodash 4.17.15 in payments-api for CVE-2020-8203 (prototype pollution). Please bump to 4.17.21 in package.json and package-lock.json. Our usage is limited to lodash.merge and lodash.get in src/pricing/discountEngine.js, so a small compatibility check there would be good.",
+  "comments": [
+    "Dependabot auto-generated alert, severity: high. No known exploit in our codebase but policy requires patching within 7 days for high-severity CVEs.",
+    "Checked discountEngine.js - only uses merge() and get(), both unchanged in the 4.17.21 changelog, so this should be a safe drop-in bump.",
+    "Existing test suite (discountEngine.test.js) covers merge/get usage indirectly through pricing calculation tests, should catch any regression."
+  ],
+  "custom_fields": {"affected_service": "payments-api", "priority": "Medium", "cve": "CVE-2020-8203"},
+  "attachments": [
+    {"filename": "dependabot-alert.json", "content_type": "application/json"}
+  ]
+}
