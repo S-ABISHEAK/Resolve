@@ -42,6 +42,7 @@ class LocalCode(CodeHostAdapter):
         self.work_dir.mkdir(parents=True, exist_ok=True)
         self._pr_counter = itertools.count(1)
         self.opened_prs: dict[str, list[dict[str, Any]]] = {}
+        self.pushed_branches: dict[str, dict[str, str]] = {}
 
     def _repo_path(self, repo_ref: RepoRef) -> Path:
         candidate = Path(repo_ref.slug)
@@ -71,6 +72,71 @@ class LocalCode(CodeHostAdapter):
                 text=True,
             )
         return str(dest)
+
+    def commit_and_push(
+        self,
+        repo_ref: RepoRef,
+        branch: str,
+        base_ref: str,
+        diff: str,
+        commit_message: str,
+    ) -> None:
+        repo_path = self._repo_path(repo_ref)
+
+        if self._is_git_repo(repo_path):
+            # Resolve the starting point to a concrete commit before
+            # switching branches — `base_ref` may be the symbolic "HEAD",
+            # which would otherwise point at the new branch's tip by the
+            # time we go to restore it below.
+            original = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=repo_path, capture_output=True, text=True
+            ).stdout.strip()
+
+            subprocess.run(
+                ["git", "checkout", "-B", branch, base_ref],
+                cwd=repo_path,
+                capture_output=True,
+                text=True,
+            )
+            if diff.strip():
+                applied = subprocess.run(
+                    ["git", "apply", "--whitespace=fix", "-"],
+                    cwd=repo_path,
+                    input=diff,
+                    capture_output=True,
+                    text=True,
+                )
+                if applied.returncode != 0:
+                    subprocess.run(
+                        ["patch", "-p1", "--forward", "--batch"],
+                        cwd=repo_path,
+                        input=diff,
+                        capture_output=True,
+                        text=True,
+                    )
+                subprocess.run(["git", "add", "-A"], cwd=repo_path, capture_output=True, text=True)
+                subprocess.run(
+                    [
+                        "git",
+                        "-c",
+                        "user.email=resolve@local",
+                        "-c",
+                        "user.name=Resolve",
+                        "commit",
+                        "-q",
+                        "-m",
+                        commit_message,
+                    ],
+                    cwd=repo_path,
+                    capture_output=True,
+                    text=True,
+                )
+            if original:
+                subprocess.run(["git", "checkout", original], cwd=repo_path, capture_output=True, text=True)
+
+        # No real remote for a filesystem fixture — record the intent so
+        # tests/callers can introspect what would have been pushed.
+        self.pushed_branches.setdefault(repo_ref.slug, {})[branch] = commit_message
 
     def get_file(self, repo_ref: RepoRef, path: str, ref: str) -> str:
         repo_path = self._repo_path(repo_ref)

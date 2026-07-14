@@ -30,6 +30,31 @@ class CodeHostAdapter(ABC):
         raise NotImplementedError
 
     @abstractmethod
+    def commit_and_push(
+        self,
+        repo_ref: RepoRef,
+        branch: str,
+        base_ref: str,
+        diff: str,
+        commit_message: str,
+    ) -> None:
+        """Create/update `branch` from `base_ref` with `diff` applied, and push it.
+
+        Added alongside `open_pull_request` (SPEC §5.3): that method
+        takes no content, so without this there is no ABC-sanctioned
+        way to actually land a generated patch on the code host before
+        opening a PR against it.
+
+        Args:
+            repo_ref: The repository to write to.
+            branch: The branch to create or update.
+            base_ref: The branch, tag, or commit `branch` is created from.
+            diff: Unified diff text to apply on top of `base_ref`.
+            commit_message: The commit message for the resulting commit.
+        """
+        raise NotImplementedError
+
+    @abstractmethod
     def get_file(self, repo_ref: RepoRef, path: str, ref: str) -> str:
         """Read a specific file from the repo at a given ref.
 
