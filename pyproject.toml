@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "resolve-cli"
+version = "0.1.0"
+description = "Resolve — Autonomous Cross-Platform Issue Resolver"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+dependencies = [
+    "typer>=0.12",
+    "rich>=13.7",
+    "anthropic>=0.34",
+    "mcp>=1.0",
+    "ruamel.yaml>=0.18",
+    "structlog>=24.1",
+]
+
+[project.optional-dependencies]
+docker = [
+    "docker>=7.1",
+]
+retrieval = [
+    "chromadb>=0.5",
+    "sentence-transformers>=3.0",
+]
+all = [
+    "resolve-cli[docker,retrieval]",
+]
+
+[project.scripts]
+resolve = "resolve.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/resolve"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

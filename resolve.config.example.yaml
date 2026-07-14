@@ -1,0 +1,49 @@
+version: 1
+
+# Ticket tracker adapters (one or more)
+trackers:
+  - name: primary-jira
+    type: atlassian
+    mcp_server: https://mcp.atlassian.com/...
+    default: true
+  - name: support-zendesk
+    type: zendesk
+    mcp_server: https://mcp.zendesk.example/...
+
+# Code hosting adapters (one or more)
+repos:
+  - name: primary-github
+    type: github
+    mcp_server: https://mcp.github.com/...
+    default: true
+
+# Ticket-project-or-component → repo mappings
+mappings:
+  - match:
+      tracker: primary-jira
+      project: CHECKOUT
+    repo:
+      host: primary-github
+      slug: org/checkout-service
+  - match:
+      tracker: primary-jira
+      component: payments
+    repo:
+      host: primary-github
+      slug: org/payments-api
+
+# Behavior tuning
+policy:
+  classification_threshold: 0.75
+  locate_confidence_threshold: 0.60
+  auto_open_pr: true
+  auto_transition_ticket: true
+  in_review_status: "In Review"
+  max_retry_on_verify_fail: 1
+
+# Which categories are enabled
+enabled_categories:
+  - dependency-bump
+  - config-drift
+  - flaky-test
+  - log-linked-null-reference
