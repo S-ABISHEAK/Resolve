@@ -1,13 +1,43 @@
 """Stage 3 — Locate (SPEC.md §6, Stage 3).
 
 Goal: isolate the exact code location(s) implicated by the ticket.
+
+Build order (SPEC §14 step 5): the easy path — a stack trace with
+file/line already present in the ticket's log content — is
+implemented first and confirmed against the resolved repo. Hybrid
+retrieval (literal + semantic search, via ``resolve_cli.retrieval``)
+is the fallback when no stack trace is present or none of its
+locations resolve to a real file.
 """
 
 from __future__ import annotations
 
+import re
+
 from resolve_cli.adapters.code.base import CodeHostAdapter
 from resolve_cli.config import ResolveConfig
-from resolve_cli.types import Classification, LocatedCode, RepoResolution, TicketData
+from resolve_cli.types import (
+    Classification,
+    CodeLocation,
+    LineRange,
+    LocatedCode,
+    RepoResolution,
+    TicketData,
+)
+
+_DEFAULT_REF = "HEAD"
+_CONTEXT_LINES = 5
+_STACK_TRACE_CONFIDENCE = 0.9
+
+# Python traceback frames: File "path/to/file.py", line 123, in func
+_PYTHON_TRACEBACK_RE = re.compile(r'File "(?P<path>[^"]+)", line (?P<line>\d+)')
+
+# Generic "path/to/file.ext:123" or "path/to/file.ext line 123" seen in
+# Java/JS/Go/Rust stack traces and the SPEC §7.2 example UX transcript.
+_GENERIC_FILE_LINE_RE = re.compile(
+    r"(?P<path>[\w./-]+\.(?:py|js|jsx|ts|tsx|java|go|rb|rs|c|cpp|h|hpp|cs))"
+    r"[:#]\s*(?:line\s*)?(?P<line>\d+)"
+)
 
 
 def locate_code(
@@ -31,4 +61,47 @@ def locate_code(
         Candidate file locations with evidence, and an overall
         confidence score.
     """
-    raise NotImplementedError
+    stack_trace_hits = _extract_stack_trace_locations(ticket_data.log_content)
+    confirmed = _confirm_locations(stack_trace_hits, repo_resolution, code_host)
+    if confirmed:
+        return LocatedCode(files=confirmed, confidence=_STACK_TRACE_CONFIDENCE)
+
+    from resolve_cli.retrieval.hybrid import hybrid_locate
+
+    return hybrid_locate(ticket_data, repo_resolution, code_host, context_lines=_CONTEXT_LINES)
+
+
+def _extract_stack_trace_locations(log_content: str) -> list[tuple[str, int, str]]:
+    hits: list[tuple[str, int, str]] = []
+    for pattern in (_PYTHON_TRACEBACK_RE, _GENERIC_FILE_LINE_RE):
+        for match in pattern.finditer(log_content):
+            hits.append((match.group("path"), int(match.group("line")), match.group(0)))
+
+    seen: set[tuple[str, int]] = set()
+    deduped: list[tuple[str, int, str]] = []
+    for path, line, snippet in hits:
+        key = (path, line)
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append((path, line, snippet))
+    return deduped
+
+
+def _confirm_locations(
+    hits: list[tuple[str, int, str]],
+    repo_resolution: RepoResolution,
+    code_host: CodeHostAdapter,
+) -> list[CodeLocation]:
+    confirmed: list[CodeLocation] = []
+    for path, line, snippet in hits:
+        try:
+            code_host.get_file(repo_resolution.repo_ref, path, _DEFAULT_REF)
+        except FileNotFoundError:
+            continue
+        start = max(1, line - _CONTEXT_LINES)
+        end = line + _CONTEXT_LINES
+        confirmed.append(
+            CodeLocation(path=path, line_range=LineRange(start=start, end=end), evidence=snippet)
+        )
+    return confirmed
