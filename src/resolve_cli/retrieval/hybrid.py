@@ -11,6 +11,7 @@ not know or care which retrieval method produced a given candidate.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from resolve_cli.adapters.code.base import CodeHostAdapter
 from resolve_cli.retrieval import embeddings, ripgrep
@@ -67,18 +68,32 @@ def hybrid_locate(
     top_score = ranked[0][1]["score"]
     confidence = min(0.85, top_score / max_possible) if max_possible else 0.0
 
-    files = [
-        CodeLocation(
-            path=path,
-            line_range=LineRange(
-                start=max(1, min(info["lines"]) - context_lines),
-                end=max(info["lines"]) + context_lines,
-            ),
-            evidence="; ".join(info["evidence"][:3]),
-        )
-        for path, info in ranked
-    ]
+    files = []
+    for path, info in ranked:
+        start = max(1, min(info["lines"]) - context_lines)
+        end = max(info["lines"]) + context_lines
+        note = "; ".join(info["evidence"][:3])
+        evidence = _build_evidence(repo_path, path, note, start, end)
+        files.append(CodeLocation(path=path, line_range=LineRange(start=start, end=end), evidence=evidence))
     return LocatedCode(files=files, confidence=confidence)
+
+
+def _build_evidence(repo_path: str, path: str, note: str, start: int, end: int) -> str:
+    """Combine the match rationale with the actual source excerpt.
+
+    Stage 4 (generate_patch) has no `code_host` of its own — by
+    frozen-contract design it only receives `LocatedCode`. Embedding
+    the real source lines here is what lets Stage 4 write a patch
+    against actual code instead of a bare snippet.
+    """
+    file_path = Path(repo_path) / path
+    try:
+        lines = file_path.read_text(encoding="utf-8").splitlines()
+    except (UnicodeDecodeError, OSError):
+        return note
+    excerpt_lines = lines[max(0, start - 1) : end]
+    numbered = "\n".join(f"{start + i}: {line}" for i, line in enumerate(excerpt_lines))
+    return f"{note}\n\n```\n{numbered}\n```"
 
 
 def _extract_search_terms(ticket_data: TicketData) -> list[str]:

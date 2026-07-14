@@ -96,12 +96,27 @@ def _confirm_locations(
     confirmed: list[CodeLocation] = []
     for path, line, snippet in hits:
         try:
-            code_host.get_file(repo_resolution.repo_ref, path, _DEFAULT_REF)
+            content = code_host.get_file(repo_resolution.repo_ref, path, _DEFAULT_REF)
         except FileNotFoundError:
             continue
         start = max(1, line - _CONTEXT_LINES)
         end = line + _CONTEXT_LINES
+        evidence = _build_evidence(f"stack trace: {snippet}", content, start, end)
         confirmed.append(
-            CodeLocation(path=path, line_range=LineRange(start=start, end=end), evidence=snippet)
+            CodeLocation(path=path, line_range=LineRange(start=start, end=end), evidence=evidence)
         )
     return confirmed
+
+
+def _build_evidence(note: str, file_content: str, start: int, end: int) -> str:
+    """Combine a provenance note with the actual source excerpt.
+
+    Stage 4 (generate_patch) has no `code_host` of its own — by
+    frozen-contract design it only receives `LocatedCode`. Embedding
+    the real source lines here is what lets Stage 4 write a patch
+    against actual code instead of a bare snippet.
+    """
+    lines = file_content.splitlines()
+    excerpt_lines = lines[max(0, start - 1) : end]
+    numbered = "\n".join(f"{start + i}: {line}" for i, line in enumerate(excerpt_lines))
+    return f"{note}\n\n```\n{numbered}\n```"
