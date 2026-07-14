@@ -5,10 +5,10 @@ Goal: determine which repository the ticket maps to.
 
 from __future__ import annotations
 
-from resolve.adapters.code.base import CodeHostAdapter
-from resolve.adapters.tracker.base import TrackerAdapter
-from resolve.config import ResolveConfig
-from resolve.types import RepoResolution
+from resolve_cli.adapters.code.base import CodeHostAdapter
+from resolve_cli.adapters.tracker.base import TrackerAdapter
+from resolve_cli.config import ResolveConfig
+from resolve_cli.types import RepoResolution
 
 
 def resolve_repo(

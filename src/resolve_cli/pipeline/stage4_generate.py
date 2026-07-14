@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from typing import Optional
 
-from resolve.config import ResolveConfig
-from resolve.types import (
+from resolve_cli.config import ResolveConfig
+from resolve_cli.types import (
     Classification,
     GeneratedPatch,
     LocatedCode,

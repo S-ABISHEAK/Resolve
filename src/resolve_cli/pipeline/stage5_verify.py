@@ -5,9 +5,9 @@ Goal: prove the patch works in an isolated environment.
 
 from __future__ import annotations
 
-from resolve.adapters.code.base import CodeHostAdapter
-from resolve.config import ResolveConfig
-from resolve.types import GeneratedPatch, RepoResolution, VerificationResult
+from resolve_cli.adapters.code.base import CodeHostAdapter
+from resolve_cli.config import ResolveConfig
+from resolve_cli.types import GeneratedPatch, RepoResolution, VerificationResult
 
 
 def verify_patch(

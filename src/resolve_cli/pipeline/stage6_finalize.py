@@ -5,10 +5,10 @@ Goal: land the result back on both platforms.
 
 from __future__ import annotations
 
-from resolve.adapters.code.base import CodeHostAdapter
-from resolve.adapters.tracker.base import TrackerAdapter
-from resolve.config import ResolveConfig
-from resolve.types import (
+from resolve_cli.adapters.code.base import CodeHostAdapter
+from resolve_cli.adapters.tracker.base import TrackerAdapter
+from resolve_cli.config import ResolveConfig
+from resolve_cli.types import (
     FinalizeResult,
     GeneratedPatch,
     Outcome,

@@ -2,7 +2,7 @@
 
 Command bodies are intentionally left unimplemented here — this module
 only defines the command surface (`app`) referenced by the
-`resolve = resolve.cli:app` console script in pyproject.toml.
+`resolve = resolve_cli.cli:app` console script in pyproject.toml.
 """
 
 from __future__ import annotations
